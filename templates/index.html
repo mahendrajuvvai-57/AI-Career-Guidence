@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Career Guidance — IBM watsonx.ai</title>
+  <meta name="description" content="AI-powered career guidance for students and early-career professionals using IBM Granite LLM"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <h1>AI Career Guidance Platform</h1>
+        <p>Powered by IBM watsonx.ai · Granite 4-H-Small LLM</p>
+      </div>
+    </div>
+    <div class="header-pills">
+      <span class="pill">🤖 <span id="model-badge">granite-4-h-small</span></span>
+      <span class="pill">🌐 IBM Cloud</span>
+      <span class="pill">⚡ Agentic AI</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<main class="main-wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h2>Your AI-Powered Career Advisor</h2>
+    <p>Get personalized career path recommendations, skill gap analysis, learning roadmaps, and interview preparation — all powered by IBM Granite LLM.</p>
+  </div>
+
+  <!-- Tabs -->
+  <nav class="tab-nav" role="tablist">
+    <button class="tab-btn active" data-tab="explore">🔍 Career Paths</button>
+    <button class="tab-btn" data-tab="skillgap">📊 Skill Gap</button>
+    <button class="tab-btn" data-tab="roadmap">🗺️ Roadmap</button>
+    <button class="tab-btn" data-tab="fullreport">📋 Full Report</button>
+    <button class="tab-btn" data-tab="interview">🎯 Interview Prep</button>
+    <button class="tab-btn" data-tab="history">📁 History</button>
+    <button class="tab-btn" data-tab="about">ℹ️ About</button>
+  </nav>
+
+  <!-- ===========================================================
+       TAB 1 — Career Path Recommendations
+       =========================================================== -->
+  <div id="tab-explore" class="tab-panel active">
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+
+      <!-- Form -->
+      <div>
+        <div class="card form-card">
+          <div class="card-title"><span class="icon">👤</span> Your Profile</div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="name" placeholder="e.g. Arjun Sharma"/>
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" id="age" placeholder="22" min="15" max="60"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Highest Education Level</label>
+            <select id="education">
+              {% for level in education_levels %}
+              <option value="{{ level }}" {{ 'selected' if level == "Bachelor's Degree" else '' }}>{{ level }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Field of Study <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="field_of_study" placeholder="e.g. Computer Science, MBA, Mechanical Engineering"/>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>Years of Experience</label>
+              <input type="number" id="experience_years" placeholder="0" min="0" max="40"/>
+            </div>
+            <div class="form-group">
+              <label>Current Role</label>
+              <input type="text" id="current_role" placeholder="e.g. Student, Junior Dev"/>
+            </div>
+          </div>
+
+          <div class="section-label">Skills</div>
+
+          <div class="form-group">
+            <label>Technical Skills</label>
+            <input type="text" id="tech_skills" placeholder="Python, Machine Learning, SQL, React…"/>
+            <div class="form-hint">Comma-separated list</div>
+            <div class="chip-preview" id="tech-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>Soft Skills</label>
+            <input type="text" id="soft_skills" placeholder="Communication, Leadership, Problem Solving…"/>
+            <div class="chip-preview" id="soft-chips"></div>
+          </div>
+
+          <div class="section-label">Preferences</div>
+
+          <div class="form-group">
+            <label>Interests &amp; Passions</label>
+            <textarea id="interests" placeholder="e.g. I enjoy building AI products, data storytelling, and open-source contribution…"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Career Goals</label>
+            <textarea id="career_goals" placeholder="e.g. I want to become a Senior ML Engineer in 2 years and eventually lead an AI team…"></textarea>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>Work Style</label>
+              <select id="work_style">
+                <option>Remote</option>
+                <option selected>Hybrid</option>
+                <option>On-site</option>
+                <option>Flexible</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Location Preference</label>
+              <input type="text" id="location_pref" placeholder="e.g. India, USA, Flexible"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Learning Hours / Week: <span id="weekly_hours-display">10 hrs/wk</span></label>
+            <input type="range" id="weekly_hours" min="2" max="40" value="10" step="1"
+              style="width:100%;height:4px;background:var(--border);border:none;border-radius:4px;appearance:none;outline:none;cursor:pointer;margin-top:6px"/>
+          </div>
+
+          <button class="btn btn-primary" id="btn-career-paths">
+            🤖 Get AI Career Recommendations
+          </button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div>
+        <!-- Profile Preview -->
+        <div class="profile-preview" id="profile-preview">
+          <h4>📌 Profile Summary</h4>
+          <div class="profile-kv"></div>
+        </div>
+
+        <!-- Result Panel -->
+        <div id="career-result-section" style="display:none;">
+          <div class="result-panel">
+            <div class="result-header">
+              <h3>🤖 AI Career Recommendations — IBM Granite</h3>
+              <div class="result-actions">
+                <button class="btn btn-secondary" id="btn-copy-career">📋 Copy</button>
+                <button class="btn btn-secondary btn-print">🖨️ Print</button>
+              </div>
+            </div>
+            <div class="result-body" id="career-result-body"></div>
+          </div>
+        </div>
+
+        <!-- Placeholder -->
+        <div id="career-placeholder" style="text-align:center;padding:60px 24px;">
+          <div style="font-size:3.5rem;margin-bottom:16px;">🎯</div>
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Discover Your Ideal Career Paths</h3>
+          <p style="color:var(--muted);max-width:360px;margin:0 auto;font-size:.875rem;">
+            Fill in your profile on the left and click <strong>Get AI Career Recommendations</strong> to receive top career path matches with salary ranges, job roles, and growth outlook.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+       TAB 2 — Skill Gap Analysis
+       =========================================================== -->
+  <div id="tab-skillgap" class="tab-panel">
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📊</span> Skill Gap Analysis</div>
+
+          <div class="form-group">
+            <label>Target Role <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="sg-target-role" placeholder="e.g. Data Scientist, Full Stack Developer, Product Manager"/>
+          </div>
+
+          <div class="section-label">Your Background</div>
+
+          <div class="form-group">
+            <label>Education</label>
+            <select id="sg-education">
+              {% for level in education_levels %}
+              <option value="{{ level }}" {{ 'selected' if level == "Bachelor's Degree" else '' }}>{{ level }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Field of Study</label>
+            <input type="text" id="sg-field_of_study" placeholder="e.g. Computer Science"/>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Experience (Years)</label>
+              <input type="number" id="sg-experience_years" placeholder="0" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Current Role</label>
+              <input type="text" id="sg-current_role" placeholder="Student"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Current Technical Skills</label>
+            <input type="text" id="sg-tech_skills" placeholder="Python, HTML, Excel…"/>
+            <div class="chip-preview" id="sg-tech-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>Current Soft Skills</label>
+            <input type="text" id="sg-soft_skills" placeholder="Teamwork, Communication…"/>
+            <div class="chip-preview" id="sg-soft-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>Interests</label>
+            <textarea id="sg-interests" placeholder="What topics excite you?" style="min-height:60px"></textarea>
+          </div>
+
+          <button class="btn btn-primary" id="btn-skill-gap">📊 Analyze Skill Gaps</button>
+        </div>
+      </div>
+      <div>
+        <div id="skillgap-result-section" style="display:none;">
+          <div class="result-panel">
+            <div class="result-header">
+              <h3>📊 Skill Gap Analysis — IBM Granite</h3>
+              <div class="result-actions">
+                <button class="btn btn-secondary" id="btn-copy-skillgap">📋 Copy</button>
+                <button class="btn btn-secondary btn-print">🖨️ Print</button>
+              </div>
+            </div>
+            <div class="result-body" id="skillgap-result-body"></div>
+          </div>
+        </div>
+        <div id="skillgap-placeholder" style="text-align:center;padding:60px 24px;">
+          <div style="font-size:3.5rem;margin-bottom:16px;">🔍</div>
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Identify Your Skill Gaps</h3>
+          <p style="color:var(--muted);max-width:360px;margin:0 auto;font-size:.875rem;">
+            Enter your target role and current skills, then click <strong>Analyze Skill Gaps</strong> to get a detailed comparison with a priority matrix.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+       TAB 3 — Learning Roadmap
+       =========================================================== -->
+  <div id="tab-roadmap" class="tab-panel">
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🗺️</span> Learning Roadmap</div>
+
+          <div class="form-group">
+            <label>Target Role <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="rm-target-role" placeholder="e.g. Machine Learning Engineer"/>
+          </div>
+
+          <div class="section-label">Your Background</div>
+
+          <div class="form-group">
+            <label>Education</label>
+            <select id="rm-education">
+              {% for level in education_levels %}
+              <option value="{{ level }}" {{ 'selected' if level == "Bachelor's Degree" else '' }}>{{ level }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Field of Study</label>
+            <input type="text" id="rm-field_of_study" placeholder="e.g. Electronics"/>
+          </div>
+          <div class="form-group">
+            <label>Experience (Years)</label>
+            <input type="number" id="rm-experience_years" placeholder="0" min="0"/>
+          </div>
+          <div class="form-group">
+            <label>Current Technical Skills</label>
+            <input type="text" id="rm-tech_skills" placeholder="Python, C++…"/>
+            <div class="chip-preview" id="rm-tech-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>Learning Style</label>
+            <select id="rm-learning_style">
+              <option value="Mixed" selected>Mixed (Video + Reading + Projects)</option>
+              <option value="Video">Video-first (YouTube, Coursera)</option>
+              <option value="Reading">Reading-first (Books, Docs)</option>
+              <option value="Project-based">Project-based (Build to learn)</option>
+              <option value="Structured">Structured (Bootcamp / Degree)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Available Hours/Week: <span id="rm-weekly_hours-display">10 hrs/wk</span></label>
+            <input type="range" id="rm-weekly_hours" min="2" max="40" value="10" step="1"
+              style="width:100%;height:4px;background:var(--border);border:none;border-radius:4px;appearance:none;outline:none;cursor:pointer;margin-top:6px"/>
+          </div>
+
+          <button class="btn btn-primary" id="btn-roadmap">🗺️ Generate Learning Roadmap</button>
+        </div>
+      </div>
+      <div>
+        <div id="roadmap-result-section" style="display:none;">
+          <div class="result-panel">
+            <div class="result-header">
+              <h3>🗺️ Learning Roadmap — IBM Granite</h3>
+              <div class="result-actions">
+                <button class="btn btn-secondary" id="btn-copy-roadmap">📋 Copy</button>
+                <button class="btn btn-secondary btn-print">🖨️ Print</button>
+              </div>
+            </div>
+            <div class="result-body" id="roadmap-result-body"></div>
+          </div>
+        </div>
+        <div id="roadmap-placeholder" style="text-align:center;padding:60px 24px;">
+          <div style="font-size:3.5rem;margin-bottom:16px;">📚</div>
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Build Your Learning Roadmap</h3>
+          <p style="color:var(--muted);max-width:360px;margin:0 auto;font-size:.875rem;">
+            Enter your target role and current background, then click <strong>Generate Learning Roadmap</strong> for a phased, time-bound plan with specific courses and certifications.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+       TAB 4 — Full Guidance Report
+       =========================================================== -->
+  <div id="tab-fullreport" class="tab-panel">
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📋</span> Complete Career Report</div>
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:16px;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
+            🌟 Our most comprehensive output — includes career paths, skill gaps, roadmap, and action plans in one report.
+          </p>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="fr-name" placeholder="Your name"/>
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" id="fr-age" placeholder="22"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Education</label>
+            <select id="fr-education">
+              {% for level in education_levels %}
+              <option value="{{ level }}" {{ 'selected' if level == "Bachelor's Degree" else '' }}>{{ level }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Field of Study <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="fr-field_of_study" placeholder="e.g. Information Technology"/>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Experience (Years)</label>
+              <input type="number" id="fr-experience_years" placeholder="0" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Current Role</label>
+              <input type="text" id="fr-current_role" placeholder="Student"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Technical Skills</label>
+            <input type="text" id="fr-tech_skills" placeholder="Python, Java, Figma…"/>
+            <div class="chip-preview" id="fr-tech-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>Soft Skills</label>
+            <input type="text" id="fr-soft_skills" placeholder="Leadership, Creativity…"/>
+            <div class="chip-preview" id="fr-soft-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>Interests &amp; Passions <span style="color:var(--danger)">*</span></label>
+            <textarea id="fr-interests" placeholder="e.g. I am passionate about building intelligent systems and enjoy teaching others through tech…"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Career Goals <span style="color:var(--danger)">*</span></label>
+            <textarea id="fr-career_goals" placeholder="e.g. I want to work in AI research, publish papers, and join a top tech company within 3 years…"></textarea>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Work Style</label>
+              <select id="fr-work_style">
+                <option>Remote</option>
+                <option selected>Hybrid</option>
+                <option>On-site</option>
+                <option>Flexible</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="fr-location_pref" placeholder="India / Global"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Learning Hours/Week: <span id="fr-weekly_hours-display">10 hrs/wk</span></label>
+            <input type="range" id="fr-weekly_hours" min="2" max="40" value="10" step="1"
+              style="width:100%;height:4px;background:var(--border);border:none;border-radius:4px;appearance:none;outline:none;cursor:pointer;margin-top:6px"/>
+          </div>
+
+          <button class="btn btn-primary" id="btn-full-report">📋 Generate Full Career Report</button>
+        </div>
+      </div>
+
+      <div>
+        <div id="fullreport-result-section" style="display:none;">
+          <div class="result-panel">
+            <div class="result-header">
+              <h3>📋 Full Career Guidance Report — IBM Granite</h3>
+              <div class="result-actions">
+                <button class="btn btn-secondary" id="btn-copy-fullreport">📋 Copy</button>
+                <button class="btn btn-secondary btn-print">🖨️ Print</button>
+              </div>
+            </div>
+            <div class="result-body" id="fullreport-result-body"></div>
+          </div>
+        </div>
+        <div id="fullreport-placeholder" style="text-align:center;padding:60px 24px;">
+          <div style="font-size:3.5rem;margin-bottom:16px;">✨</div>
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Your Complete Career Blueprint</h3>
+          <p style="color:var(--muted);max-width:380px;margin:0 auto;font-size:.875rem;">
+            Fill in your complete profile and click <strong>Generate Full Career Report</strong> to receive a comprehensive, multi-section career guidance document — including executive summary, career paths, skill gaps, roadmap, and 2-year action plan.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+       TAB 5 — Interview Prep
+       =========================================================== -->
+  <div id="tab-interview" class="tab-panel">
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🎯</span> Interview Preparation</div>
+
+          <div class="form-group">
+            <label>Target Role <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="ip-target-role" placeholder="e.g. Software Engineer at Google, Data Analyst at Deloitte"/>
+          </div>
+
+          <div class="section-label">Background (Optional but improves output)</div>
+
+          <div class="form-group">
+            <label>Education</label>
+            <select id="ip-education">
+              {% for level in education_levels %}
+              <option value="{{ level }}" {{ 'selected' if level == "Bachelor's Degree" else '' }}>{{ level }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Field of Study</label>
+            <input type="text" id="ip-field_of_study" placeholder="e.g. Computer Science"/>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Experience (Years)</label>
+              <input type="number" id="ip-experience_years" placeholder="0" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Current Role</label>
+              <input type="text" id="ip-current_role" placeholder="Student / Junior"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Technical Skills</label>
+            <input type="text" id="ip-tech_skills" placeholder="Your key technical skills…"/>
+            <div class="chip-preview" id="ip-tech-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>Learning Hours/Week: <span id="ip-weekly_hours-display">10 hrs/wk</span></label>
+            <input type="range" id="ip-weekly_hours" min="2" max="40" value="10" step="1"
+              style="width:100%;height:4px;background:var(--border);border:none;border-radius:4px;appearance:none;outline:none;cursor:pointer;margin-top:6px"/>
+          </div>
+
+          <button class="btn btn-primary" id="btn-interview-prep">🎯 Get Interview Prep Guide</button>
+        </div>
+      </div>
+      <div>
+        <div id="interviewprep-result-section" style="display:none;">
+          <div class="result-panel">
+            <div class="result-header">
+              <h3>🎯 Interview Preparation — IBM Granite</h3>
+              <div class="result-actions">
+                <button class="btn btn-secondary" id="btn-copy-interviewprep">📋 Copy</button>
+                <button class="btn btn-secondary btn-print">🖨️ Print</button>
+              </div>
+            </div>
+            <div class="result-body" id="interviewprep-result-body"></div>
+          </div>
+        </div>
+        <div id="interviewprep-placeholder" style="text-align:center;padding:60px 24px;">
+          <div style="font-size:3.5rem;margin-bottom:16px;">💼</div>
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Ace Your Next Interview</h3>
+          <p style="color:var(--muted);max-width:360px;margin:0 auto;font-size:.875rem;">
+            Enter your target role and click <strong>Get Interview Prep Guide</strong> for top interview questions, answer strategies, technical topics, portfolio tips, and salary negotiation tactics.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+       TAB 6 — History
+       =========================================================== -->
+  <div id="tab-history" class="tab-panel">
+    <div class="card" style="max-width:760px;margin:0 auto;">
+      <div class="card-title"><span class="icon">📁</span> Report History</div>
+      <div id="history-list">
+        <p style="color:var(--muted);font-style:italic;text-align:center;padding:24px;">Loading…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+       TAB 7 — About
+       =========================================================== -->
+  <div id="tab-about" class="tab-panel">
+    <div style="max-width:800px;margin:0 auto;">
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title"><span class="icon">🏗️</span> About This Application</div>
+        <p style="margin-bottom:12px;">
+          <strong>AI Career Guidance Platform</strong> is an intelligent career advisory system built with <strong>Python Flask</strong> and
+          <strong>IBM watsonx.ai Granite 4-H-Small LLM</strong>. It delivers structured, personalized guidance for students and early-career professionals.
+        </p>
+        <p style="color:var(--muted);font-size:.875rem;">
+          The system uses the IBM watsonx Chat API to analyze user profiles and generate ranked career path recommendations, skill gap analyses, phased learning roadmaps, and interview preparation guides — all grounded in the user's specific background rather than generic advice.
+        </p>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title"><span class="icon">⚡</span> Features</div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <div class="fi-icon">🎯</div>
+            <h5>Career Path Recommendations</h5>
+            <p>Top 3 ranked paths with salary, job roles, and growth outlook</p>
+          </div>
+          <div class="feature-item">
+            <div class="fi-icon">📊</div>
+            <h5>Skill Gap Analysis</h5>
+            <p>Priority matrix mapping current vs required skills for any role</p>
+          </div>
+          <div class="feature-item">
+            <div class="fi-icon">🗺️</div>
+            <h5>Learning Roadmap</h5>
+            <p>3-phase phased plan with specific courses and certifications</p>
+          </div>
+          <div class="feature-item">
+            <div class="fi-icon">📋</div>
+            <h5>Full Guidance Report</h5>
+            <p>Multi-section PDF-ready report with 2-year action plan</p>
+          </div>
+          <div class="feature-item">
+            <div class="fi-icon">🎯</div>
+            <h5>Interview Preparation</h5>
+            <p>10 likely questions, technical topics, and salary negotiation</p>
+          </div>
+          <div class="feature-item">
+            <div class="fi-icon">📱</div>
+            <h5>Fully Responsive</h5>
+            <p>Mobile, tablet, and desktop-optimized interface</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title"><span class="icon">🛠️</span> Architecture</div>
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4>Presentation Layer — Flask Templates + JavaScript</h4>
+              <p>Responsive HTML/CSS/JS UI with live form validation, skill chips, loading states, and result rendering</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4>Application Layer — Profile Handling + Prompt Construction</h4>
+              <p>Flask routes normalize user profiles, validate inputs, and construct structured prompts with context</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h4>AI Integration Layer — IBM watsonx.ai Granite Chat API</h4>
+              <p>WatsonxCareerClient singleton calls /ml/v1/text/chat with system + user messages and returns structured guidance</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title"><span class="icon">🔌</span> API Endpoints</div>
+        <table class="info-table">
+          <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge-method badge-get">GET</span></td><td><code>/</code></td><td>Main dashboard UI</td></tr>
+            <tr><td><span class="badge-method badge-post">POST</span></td><td><code>/api/career-paths</code></td><td>Generate top 3 career path recommendations</td></tr>
+            <tr><td><span class="badge-method badge-post">POST</span></td><td><code>/api/skill-gap</code></td><td>Skill gap analysis for target role</td></tr>
+            <tr><td><span class="badge-method badge-post">POST</span></td><td><code>/api/learning-roadmap</code></td><td>Phased learning roadmap</td></tr>
+            <tr><td><span class="badge-method badge-post">POST</span></td><td><code>/api/full-report</code></td><td>Complete multi-section career report</td></tr>
+            <tr><td><span class="badge-method badge-post">POST</span></td><td><code>/api/interview-prep</code></td><td>Interview prep guide for target role</td></tr>
+            <tr><td><span class="badge-method badge-get">GET</span></td><td><code>/api/history</code></td><td>Session report history</td></tr>
+            <tr><td><span class="badge-method badge-get">GET</span></td><td><code>/api/health</code></td><td>Health check + model info</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🤖</span> Tech Stack</div>
+        <table class="info-table">
+          <thead><tr><th>Layer</th><th>Technology</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AI Model</strong></td><td>IBM watsonx.ai — granite-4-h-small (Chat API)</td></tr>
+            <tr><td><strong>Backend</strong></td><td>Python 3.11 · Flask 3.0 · ibm-watsonx-ai SDK v1.5</td></tr>
+            <tr><td><strong>Frontend</strong></td><td>Vanilla HTML5 / CSS3 / JavaScript ES6+ (no frameworks)</td></tr>
+            <tr><td><strong>Prompting</strong></td><td>5 specialized system personas + structured user prompts</td></tr>
+            <tr><td><strong>Auth</strong></td><td>IBM IAM API Key (watsonx.ai Runtime)</td></tr>
+            <tr><td><strong>Deploy</strong></td><td>Gunicorn WSGI · Port 5001</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ============================================================
+     LOADER
+     ============================================================ -->
+<div class="loader-overlay" id="loader-overlay">
+  <div class="loader-box">
+    <div class="ai-spinner"></div>
+    <h3>IBM Granite AI Working…</h3>
+    <p id="loader-msg">Analyzing your profile and generating personalized guidance…</p>
+    <div class="loader-steps">
+      <div class="loader-step active">🔍 Reading your profile</div>
+      <div class="loader-step">🧠 Matching with career data</div>
+      <div class="loader-step">✍️ Generating insights</div>
+      <div class="loader-step">📋 Formatting your report</div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Footer -->
+<footer style="text-align:center;padding:20px;border-top:1px solid var(--border);color:var(--muted);font-size:.75rem;margin-top:40px;">
+  AI Career Guidance Platform &nbsp;·&nbsp;
+  Powered by <strong style="color:var(--ibm);">IBM watsonx.ai</strong> Granite 4-H-Small
+  &nbsp;·&nbsp; Project ID: 1a354b53-…7afa
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
